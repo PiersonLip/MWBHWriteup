@@ -550,6 +550,28 @@
     #kick-meta .eq-part { white-space: nowrap; }
     #kick-meta .eq-part + .eq-part::before { content: "·"; margin-right: 0.45em; opacity: 0.65; }
     #kick-meta .katex { font-size: 1.05em; }
+    /* Kick animation timeline: pause + jump between phases */
+    .kick-tl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.35rem; font-size: 0.72rem; font-weight: 500; color: var(--ink-soft);
+    }
+    .kick-tl-head button {
+      font: inherit; font-size: 0.68rem; padding: 0.18rem 0.6rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer;
+    }
+    .kick-tl { position: relative; display: flex; gap: 4px; }
+    .kick-tl button {
+      flex-basis: 0; font-family: "IBM Plex Mono", monospace; font-size: 0.6rem;
+      letter-spacing: 0.04em; text-transform: uppercase; padding: 0.34rem 0.15rem;
+      border-radius: 6px; border: 1px solid var(--line); background: var(--panel-soft);
+      color: var(--muted); cursor: pointer; white-space: nowrap; overflow: hidden;
+    }
+    .kick-tl button.on { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
+    .kick-tl-fill {
+      position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+      background: var(--accent); opacity: 0.55; transform-origin: 0 50%;
+      transform: scaleX(0); pointer-events: none;
+    }
 
     .eq {
       font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; background: var(--panel-soft);
@@ -2872,6 +2894,19 @@
               <strong>Bound</strong>
               <span class="meta" id="kick-meta">-</span>
             </div>
+            <div class="control kick-timeline">
+              <div class="kick-tl-head">
+                <span>Timeline</span>
+                <button type="button" id="kick-playpause" aria-pressed="false">Pause</button>
+              </div>
+              <div class="kick-tl" id="kick-tl" role="group" aria-label="Kick animation timeline">
+                <button type="button" data-tl="pre" style="flex-grow:2.4">Pre-SN</button>
+                <button type="button" data-tl="flash" style="flex-grow:1.2">Kick</button>
+                <button type="button" data-tl="post" style="flex-grow:4.45">Post-SN orbit</button>
+                <button type="button" data-tl="blend" style="flex-grow:1.65">Reset</button>
+                <span class="kick-tl-fill" id="kick-tl-fill"></span>
+              </div>
+            </div>
           </div>
           <div class="canvas-wrap">
             <canvas id="kick-canvas" width="640" height="640"></canvas>
@@ -5032,11 +5067,16 @@
           },
         });
         const range = document.createRange();
+        const styleCache = new Map(); // one getComputedStyle per unique parent, not per text node
         let node;
         while ((node = walker.nextNode()) && items.length < max) {
           const text = node.nodeValue;
           const parent = node.parentElement;
-          const cs = getComputedStyle(parent);
+          let cs = styleCache.get(parent);
+          if (!cs) {
+            cs = getComputedStyle(parent);
+            styleCache.set(parent, cs);
+          }
           if (cs.display === "none") continue;
           const re = /\S+/g;
           let m;
@@ -5406,9 +5446,13 @@
           lens.pull = 0.02; // present immediately, but tiny — then ease in
           lens.feed = 0;
           lens.feedTarget = 0;
-          buildGhost();
           root.classList.add("is-lensing", "bh-lens-lifted");
           lockScroll(true);
+          // Build ghost words after first paint so the BH cursor appears
+          // instantly instead of waiting on the DOM walk + layout reads.
+          requestAnimationFrame(() => {
+            if (lens.on && !lens.exit) buildGhost();
+          });
           if (lens.pinned) root.classList.add("bh-lens-pinned");
           if (overlay) {
             overlay.style.opacity = String(Math.min(1, lens.pull * lens.pull));
@@ -5995,10 +6039,11 @@
         );
       }
 
-      function linkifyGlossary(text, skipKey, extraNoNest) {
+      function linkifyGlossary(text, skipKey, extraNoNest, seen) {
         const parentViz = skipKey ? tipViz.get(skipKey) : "";
         const parentTip = skipKey ? glossary.get(skipKey) || "" : "";
         const block = extraNoNest || new Set();
+        const linkedSeen = seen || new Set();
         const terms = [...glossary.keys()]
           .filter((k) => {
             if (k === skipKey || TIP_NO_NEST.has(k) || tipDeep.has(k) || block.has(k)) return false;
@@ -6022,9 +6067,18 @@
         let last = 0;
         let m;
         while ((m = re.exec(text)) !== null) {
-          out += escHtml(text.slice(last, m.index));
           const hit = m[1];
           const key = hit.toLowerCase();
+          // Only the first mention of a note in one bubble is linked;
+          // repeats (and aliases of the same note) stay plain text.
+          const ident = glossary.get(key) || key;
+          if (linkedSeen.has(ident)) {
+            out += escHtml(text.slice(last, m.index + hit.length));
+            last = m.index + hit.length;
+            continue;
+          }
+          linkedSeen.add(ident);
+          out += escHtml(text.slice(last, m.index));
           const tipAttr = escHtml(glossary.get(key));
           const effect = tipEffects.get(key);
           const image = tipImages.get(key);
@@ -6040,7 +6094,8 @@
         return out;
       }
 
-      function linkify(text, skipKey, extraNoNest) {
+      function linkify(text, skipKey, extraNoNest, seen) {
+        const linkedSeen = seen || new Set();
         // Markdown links first, then glossary nesting on the leftover plain text
         const chunks = [];
         let last = 0;
@@ -6058,7 +6113,7 @@
             if (c.type === "link") {
               return `<a href="${escHtml(c.url)}" target="_blank" rel="noopener">${escHtml(c.label)}</a>`;
             }
-            return linkifyGlossary(c.value, skipKey, extraNoNest);
+            return linkifyGlossary(c.value, skipKey, extraNoNest, linkedSeen);
           })
           .join("");
       }
@@ -6066,17 +6121,18 @@
       // Tip markdown: **bold** (e.g. POSYDON acronym letters), then links + nesting
       function formatTipInline(text, skipKey, extraNoNest) {
         if (!text) return "";
-        if (!/\*\*.+?\*\*/.test(text)) return linkify(text, skipKey, extraNoNest);
+        const seen = new Set(); // first mention per bubble only (see linkifyGlossary)
+        if (!/\*\*.+?\*\*/.test(text)) return linkify(text, skipKey, extraNoNest, seen);
         let out = "";
         let last = 0;
         const re = /\*\*(.+?)\*\*/g;
         let m;
         while ((m = re.exec(text)) !== null) {
-          if (m.index > last) out += linkify(text.slice(last, m.index), skipKey, extraNoNest);
-          out += `<strong>${linkify(m[1], skipKey, extraNoNest)}</strong>`;
+          if (m.index > last) out += linkify(text.slice(last, m.index), skipKey, extraNoNest, seen);
+          out += `<strong>${linkify(m[1], skipKey, extraNoNest, seen)}</strong>`;
           last = m.index + m[0].length;
         }
-        if (last < text.length) out += linkify(text.slice(last), skipKey, extraNoNest);
+        if (last < text.length) out += linkify(text.slice(last), skipKey, extraNoNest, seen);
         return out;
       }
 
@@ -7885,6 +7941,41 @@
     }
 
 
+    // Kick timeline: autoplays through pre/flash/post/blend, but can be
+    // paused and jumped between segments (segment widths ∝ durations).
+    const KICK_CYCLE = 9.7;
+    let kickPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let kickTlPhase = "";
+    function syncKickTimeline(phase, tau) {
+      const fill = document.getElementById("kick-tl-fill");
+      if (fill) fill.style.transform = `scaleX(${clamp(tau / KICK_CYCLE, 0, 1)})`;
+      if (phase !== kickTlPhase) {
+        kickTlPhase = phase;
+        document.querySelectorAll("#kick-tl button[data-tl]").forEach((b) => {
+          b.classList.toggle("on", b.getAttribute("data-tl") === phase);
+        });
+      }
+    }
+    function syncKickPlayBtn() {
+      const btn = document.getElementById("kick-playpause");
+      if (!btn) return;
+      btn.textContent = kickPaused ? "Play" : "Pause";
+      btn.setAttribute("aria-pressed", kickPaused ? "true" : "false");
+    }
+    document.getElementById("kick-playpause")?.addEventListener("click", () => {
+      kickPaused = !kickPaused;
+      syncKickPlayBtn();
+    });
+    document.querySelectorAll("#kick-tl button[data-tl]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const starts = { pre: 0, flash: 2.4, post: 3.6, blend: 8.05 };
+        const start = starts[b.getAttribute("data-tl")];
+        if (start === undefined) return;
+        animT = Math.floor(animT / KICK_CYCLE) * KICK_CYCLE + start + 0.01;
+      });
+    });
+    syncKickPlayBtn();
+
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -7897,7 +7988,7 @@
 
     function drawKick(dt) {
       // Phase clock is always wall time — kick / flash / blend stay on schedule
-      animT += dt;
+      if (!kickPaused) animT += dt;
       const canvas = document.getElementById("kick-canvas");
       if (!canvas || !surfaceLive(canvas, "kick")) return;
       const ctx = canvas.getContext("2d");
@@ -7931,6 +8022,8 @@
         phase = "blend";
         blendU = smooth01((tau - tBlendStart) / (cycle - tBlendStart));
       }
+
+      syncKickTimeline(phase, tau);
 
       // Pre framing vs post framing; ease zoom out after the flash (and back during blend)
       const maxRPre = Math.max(sim.a * 1.75, 0.35);
@@ -8233,6 +8326,19 @@
       return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
 
+    // Hub nodes with no channel of their own still respond to clicks
+    // (Born binary, Massive stars) with a short explainer in the detail panel.
+    const HUB_DETAILS = {
+      root: {
+        title: "Massive stars",
+        text: "The starting mix — single stars and binaries in the proportions of the initial binary population. Every path in this chart starts here.",
+      },
+      "birth-bin": {
+        title: "Born binary",
+        text: "Most massive stars start here: in a binary. From here the paths split — some merge, some are disrupted at the first supernova, and some stay bound. Click an endpoint to follow one route.",
+      },
+    };
+
     function setActiveChannel(id) {
       if (!channels.find((c) => c.id === id)) return;
       const changed = active !== id;
@@ -8270,17 +8376,33 @@
     function ensureFlowClicks(svg) {
       if (!svg || svg.dataset.bound) return;
       svg.dataset.bound = "1";
+      function showHub(el) {
+        const d = HUB_DETAILS[el.getAttribute("data-hub")];
+        if (!d) return;
+        svg.querySelectorAll(".flow-node").forEach((n) => n.classList.remove("on"));
+        el.classList.add("on");
+        flowDetailKey = "";
+        const flowDetail = document.getElementById("flow-detail");
+        if (flowDetail) flowDetail.innerHTML = `<h3>${d.title}</h3><p>${d.text}</p>`;
+      }
       svg.addEventListener("click", (e) => {
-        const el = e.target.closest && e.target.closest("[data-channel]");
-        if (!el || !svg.contains(el)) return;
-        setActiveChannel(el.getAttribute("data-channel"));
+        const ch = e.target.closest && e.target.closest("[data-channel]");
+        if (ch && svg.contains(ch)) return setActiveChannel(ch.getAttribute("data-channel"));
+        const hub = e.target.closest && e.target.closest("[data-hub]");
+        if (hub && svg.contains(hub)) showHub(hub);
       });
       svg.addEventListener("keydown", (e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
-        const el = e.target.closest && e.target.closest("[data-channel]");
-        if (!el || !svg.contains(el)) return;
-        e.preventDefault();
-        setActiveChannel(el.getAttribute("data-channel"));
+        const ch = e.target.closest && e.target.closest("[data-channel]");
+        if (ch && svg.contains(ch)) {
+          e.preventDefault();
+          return setActiveChannel(ch.getAttribute("data-channel"));
+        }
+        const hub = e.target.closest && e.target.closest("[data-hub]");
+        if (hub && svg.contains(hub)) {
+          e.preventDefault();
+          showHub(hub);
+        }
       });
     }
 
@@ -8453,6 +8575,7 @@
         else if (id === "birth-single" || id === "sn-single") click = `data-channel="single"`;
         else if (id === "sn") click = `data-channel="disrupt"`;
         else if (id === "bound") click = `data-channel="bhbh"`;
+        else if (id === "birth-bin" || id === "root") click = `data-hub="${id}"`;
         const titleY = n.y + 22;
         const subY = n.y + 40;
         const extra = id === "bhbh"

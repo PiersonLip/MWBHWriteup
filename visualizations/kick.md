@@ -31,6 +31,7 @@ Instantaneous post-SN 2-body schematic: pre-SN circular orbit → collapse + kic
 ## Changelog
 
 - 2026-12-15: Readout variables use text italic (`\textit`) instead of KaTeX math italic to sit softer against the UI type; swapping KaTeX's math font for Newsreader was rejected as fragile (KaTeX positions scripts/primes from its built-in font metrics).
+- 2026-12-15: Timeline bar in the controls column (`#kick-tl` segments Pre-SN/Kick/Post-SN orbit/Reset, widths ∝ phase durations, progress fill `#kick-tl-fill`): autoplays as before, `#kick-playpause` pauses/resumes (starts paused under reduced-motion), clicking a segment jumps `animT` to its start.
 - 2026-12-15: Readout equations KaTeX-typeset (`v_{\mathrm{kick}}`, `km\,s^{-1}`, `a'`, `f_{\mathrm{fb}}`) with plain-text fallback if the CDN fails; canvas `v_kick` label now draws a lowered subscript instead of an underscore.
 
 - 2026-11-26: Renamed control to Kick handling; removed NS-like; Fallback tip; Inverse mass remains default.

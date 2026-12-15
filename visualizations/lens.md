@@ -81,6 +81,8 @@ While lensing: `overflow: hidden` on html/body, non-passive `wheel` / `touchmove
 
 ## Changelog
 
+- **2026-12-15** — Activation speedup: ghost words build after first paint (BH cursor appears instantly; scroll already locked so rects still match), and `appendGhostWordsFrom` caches `getComputedStyle` per unique parent instead of per text node.
+
 - **2026-11-26** — Rude popup is edible; escalating chain ends with center `:D` chained to the corners.
 - **2026-11-24** — Soft exit resurrects eaten ghosts (fade/scale home) instead of popping page text.
 - **2026-11-24** — Word-ghost lens; pin + Esc/click exit; cursor BH with photon ring; natural grow then feed-on-eat; exit-button ghosts; rude popup; scroll lock; dwell-to-focus (not click); chrome stays / text lifts.
