@@ -33,6 +33,8 @@ Drop a binary into a MW-like potential: birth → pre-SN disk arc → SN+kick �
 
 ## Changelog
 
+- 2026-12-15: “Companion” canvas/legend labels uncapitalised to “companion today” / “companion path”, matching the other lowercase galaxy-viz labels.
+
 - FS control uses maximize icon (shared `.gal-fs-btn` styling with micro).
 - 2026-11-23: Hovering GC shows “Galactic center” + “Sgr A*”.
 - 2026-11-23: More gap between stage and controls; “Example system” → “Kick strength”.
