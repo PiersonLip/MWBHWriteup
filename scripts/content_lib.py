@@ -16,8 +16,11 @@ VAULT = ROOT / "vault"
 CHAPTERS_DIR = VAULT / "chapters"
 GLOSSARY_DIR = VAULT / "Glossary"
 
+# Rich spans carry extra classes/attrs (tip-image, tip-viz, tip-deep,
+# data-image/data-viz/data-deep/data-effect, data-tip-no-nest) — match
+# any span whose class list starts with "tip" and has a data-tip attr.
 TIP_HTML_RE = re.compile(
-    r'<span class="tip" tabindex="0" data-tip="([^"]*)">(.*?)</span>',
+    r'<span class="tip(?:\s[^"]*)?"[^>]*\bdata-tip="([^"]*)"[^>]*>(.*?)</span>',
     re.S,
 )
 # Display alias stops at | or ]; stray trailing pipes in vault links are ignored
@@ -360,7 +363,11 @@ def html_inline_to_md(s: str) -> str:
     def tip_to_wiki(m: re.Match) -> str:
         tip = unescape(m.group(1))
         display = _flatten_inline(m.group(2))
-        return tip_wikilink(display, tip)
+        wiki = tip_wikilink(display, tip)
+        nn = re.search(r'\bdata-tip-no-nest="([^"]*)"', m.group(0))
+        if nn:
+            wiki += "{no-nest:" + unescape(nn.group(1)) + "}"
+        return wiki
 
     s = TIP_HTML_RE.sub(tip_to_wiki, s)
     s = FN_REF_HTML_RE.sub(lambda m: f"[^{m.group(1)}]", s)
@@ -1294,7 +1301,10 @@ def apply_vault_glossary_json(html: str) -> str:
     import json
 
     payload = build_vault_glossary_payload()
-    body = json.dumps(payload, ensure_ascii=False, indent=2)
+    # sort_keys: load_glossary builds keys from sets, whose iteration
+    # order varies per process (hash randomization) and made every
+    # apply rewrite the glossary block in a rotated key order.
+    body = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
 
     def repl(m: re.Match) -> str:
         return f"{m.group(1)}/*VAULT_GLOSSARY*/{body}/*END_VAULT_GLOSSARY*/{m.group(2)}"

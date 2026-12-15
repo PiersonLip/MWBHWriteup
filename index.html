@@ -36,8 +36,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet" />
   <!-- KaTeX: typesets the 2-body sim readout (#kick-meta); plain-text fallback if CDN unavailable -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -594,26 +594,6 @@
     .pop-seg .lbl { font-size: 0.66rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
     .pop-list { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.35rem; }
-    .pop-row {
-      display: grid; grid-template-columns: 168px minmax(0, 1fr) 44px; gap: 0.7rem; align-items: center;
-      width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px;
-      padding: 0.4rem 0.5rem; cursor: pointer; font: inherit; text-align: left; color: inherit;
-    }
-    .pop-row:hover { background: var(--panel-soft); }
-    .pop-row.active { background: var(--accent-soft); border-color: var(--accent-border); }
-    .pop-row .name { font-size: 0.84rem; font-weight: 500; color: var(--ink-soft); }
-    .pop-row.active .name { color: var(--ink); }
-    .pop-row .track {
-      display: block; width: 100%; height: 14px; background: var(--line);
-      border-radius: 4px; overflow: hidden; min-width: 0;
-    }
-    .pop-row .fill { display: block; height: 14px; border-radius: 4px; }
-    .pop-row .num { font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; color: var(--ink); font-weight: 500; text-align: right; }
-    @media (max-width: 560px) {
-      .pop-row { grid-template-columns: 1fr 44px; }
-      .pop-row .name { grid-column: 1 / -1; }
-    }
-
     .detail-box {
       margin-top: 0.9rem; padding: 0.85rem 0.95rem; background: var(--panel-soft);
       border: 1px solid var(--line); border-radius: 9px; min-height: 5rem;
@@ -2020,7 +2000,6 @@
     html.is-lensing.bh-lens-lifted .wrap button,
     html.is-lensing.bh-lens-lifted .wrap .toc a,
     html.is-lensing.bh-lens-lifted .wrap .seg button,
-    html.is-lensing.bh-lens-lifted .wrap .pop-row,
     html.is-lensing.bh-lens-lifted .wrap .pop-seg,
     html.is-lensing.bh-lens-lifted .wrap label,
     html.is-lensing.bh-lens-lifted .wrap .val,
@@ -2340,7 +2319,6 @@
       html.is-lensing .wrap button,
       html.is-lensing .wrap .toc a,
       html.is-lensing .wrap .seg button,
-      html.is-lensing .wrap .pop-row,
       html.is-lensing .wrap .pop-seg,
       html.is-lensing .wrap label,
       html.is-lensing .wrap .val,
@@ -2449,7 +2427,6 @@
     html.is-singularity.is-sing-lifted .wrap .footnotes *,
     html.is-singularity.is-sing-lifted .wrap .theme-lbl,
     html.is-singularity.is-sing-lifted .wrap .toc a,
-    html.is-singularity.is-sing-lifted .wrap .pop-row,
     html.is-singularity.is-sing-lifted .wrap .pop-seg,
     html.is-singularity.is-sing-lifted .wrap label,
     html.is-singularity.is-sing-lifted .wrap .val,
@@ -8364,13 +8341,6 @@
         void flowDetail.offsetWidth;
         flowDetail.classList.add("flow-detail-anim");
       }
-    }
-    function popRow(c, max) {
-      return `<button type="button" class="pop-row ${active === c.id ? "active" : ""}" data-id="${c.id}">
-          <span class="name">${c.name}</span>
-          <span class="track"><span class="fill" style="width:${(c.pct / max) * 100}%;background:${channelColor(c)}"></span></span>
-          <span class="num">${c.pct}%</span>
-        </button>`;
     }
 
     function ensureFlowClicks(svg) {
