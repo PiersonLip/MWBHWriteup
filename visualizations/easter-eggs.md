@@ -18,6 +18,12 @@ After **3 theme changes** (e.g. light → dark → light → dark), a **Super da
 
 Each open of the byline tip (**Pierson** / **Pierson Lipschultz**, depth 0) pops **7** star particles outward from the name, then fades them in place. Skipped when `prefers-reduced-motion`.
 
+## Hover-every-tip thanks (`#tip-thanks`)
+
+Hover (or tap) every distinct tooltip on the page once — identity is the resolved tip text, so aliases of one note count once, and tips hidden at load (parked chapters/panels) don't block completion — and a pill briefly fades in at the bottom center: “thank you for reading everything :)” (~3.4s, then gone). Session-only (fresh tab/profile starts over); not counted in the egg tally. Tracking lives in `initNestedTips` (`tipUniverse` / `markTipHovered`, called from `showTip`).
+
 ## Changelog
+
+- **2026-12-15** — Hover-every-tip thanks pill (`#tip-thanks`): session-only distinct-tooltip tracking; brief “thank you for reading everything :)” on the last one. Not tally-counted.
 
 - **2026-11-26** — Added orbital companion, Sgr A* stare, super-dark veil, name confetti.

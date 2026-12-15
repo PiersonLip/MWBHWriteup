@@ -1032,6 +1032,32 @@
       cursor: help;
     }
     .fn-ref a:hover { text-decoration: underline; }
+    /* Hover-every-tip thanks — brief pill after the last distinct tooltip is hovered */
+    .tip-thanks {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(1.1rem, env(safe-area-inset-bottom, 0px)) + 2.4rem);
+      z-index: 4600; /* under #tip-layer (5000) */
+      transform: translate(-50%, 8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      margin: 0;
+      padding: 0.5rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .tip-thanks.is-on { opacity: 1; transform: translate(-50%, 0); }
+    @media (prefers-reduced-motion: reduce) {
+      .tip-thanks { transition: none; }
+    }
     .footnotes {
       max-width: var(--measure);
       margin: 1.75rem auto 0;
@@ -4836,6 +4862,55 @@
       ].forEach((k) => tipViz.set(k, tipViz.get(k) || "mw-components"));
 
       if (!glossary.size && !document.querySelector(".fn-ref")) return;
+      // Hover-every-tip thanks: session-only tracking of distinct tooltips
+      // rendered at load (tips hidden in parked chapters/panels don't block
+      // completion). Identity is the resolved tip text, so aliases of one
+      // note (period/periods, the five Z⊙ values) count once.
+      const TIP_UNIVERSE_SEL = ".tip[data-tip], .tip[data-image], .tip.tip-image";
+      function tipIdentity(anchor) {
+        const t = (tipTextFor(anchor) || "").trim();
+        if (t) return "tip:" + t;
+        const media =
+          anchor.getAttribute("data-image") ||
+          anchor.getAttribute("data-viz") ||
+          anchor.getAttribute("data-deep") ||
+          anchor.getAttribute("data-effect") ||
+          "";
+        if (media) return "media:" + media;
+        return "label:" + anchor.textContent.replace(/\s+/g, " ").trim().toLowerCase();
+      }
+      const tipUniverse = new Set();
+      document.querySelectorAll(TIP_UNIVERSE_SEL).forEach((el) => {
+        if (!el.getClientRects().length) return;
+        tipUniverse.add(tipIdentity(el));
+      });
+      const tipHovered = new Set();
+      let tipThanksFired = false;
+      function showTipThanks() {
+        if (document.getElementById("tip-thanks")) return;
+        const el = document.createElement("p");
+        el.id = "tip-thanks";
+        el.className = "tip-thanks";
+        el.setAttribute("aria-live", "polite");
+        el.textContent = "thank you for reading everything :)";
+        document.body.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-on")));
+        setTimeout(() => {
+          el.classList.remove("is-on");
+          setTimeout(() => el.remove(), 800);
+        }, 3400);
+      }
+      function markTipHovered(anchor) {
+        if (tipThanksFired || !anchor.classList || !anchor.classList.contains("tip")) return;
+        const id = tipIdentity(anchor);
+        if (!tipUniverse.has(id)) return;
+        tipHovered.add(id);
+        if (tipUniverse.size && tipHovered.size >= tipUniverse.size) {
+          tipThanksFired = true;
+          showTipThanks();
+        }
+      }
+
 
       const layer = document.createElement("div");
       layer.id = "tip-layer";
@@ -6853,6 +6928,7 @@
         clearHide();
         if (open.length && open[open.length - 1].anchor === anchor) return;
         clearFrom(depth);
+        markTipHovered(anchor);
         const bubble = document.createElement("div");
         bubble.className = "tip-bubble";
         bubble.dataset.depth = String(depth);
