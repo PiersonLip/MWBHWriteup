@@ -10,7 +10,7 @@ Instantaneous post-SN 2-body schematic: pre-SN circular orbit → collapse + kic
 - Presets: `#kick-presets` (`fiducial` / `fallback` / `zero`) — UI label **Kick handling**
 - Sliders: `#vns`, `#mbh`, `#m2`, `#a`, `#theta`, `#dm`
 - Reset: `#kick-default` → restores `kickDefaults`
-- Status: `#kick-status`, `#kick-meta`
+- Status: `#kick-status`, `#kick-meta` — equations KaTeX-typeset (CDN, deferred; `renderKickMeta()` / `kickMetaTeX()` in the kick script) with the previous plain-text line (`kickMetaPlain()`) as fallback when the CDN is unavailable, also kept as the element's `aria-label`. Canvas kick-arrow label draws a true subscript via `drawKickLabel()`.
 - State: `kickUI`, `kickDefaults`, `rebuildSim()`, draw loop phases `pre` / `flash` / `post`
 - Fallback button wraps a glossary tip (`vault/Glossary/fallback.md`)
 
@@ -29,6 +29,8 @@ Instantaneous post-SN 2-body schematic: pre-SN circular orbit → collapse + kic
 `mode: fiducial` (Inverse mass), `vns: 200`, `mbh: 8`, `m2: 10`, `a: 0.5`, `theta: 45`, `dm: 5`
 
 ## Changelog
+
+- 2026-12-15: Readout equations KaTeX-typeset (`v_{\mathrm{kick}}`, `km\,s^{-1}`, `a'`, `f_{\mathrm{fb}}`) with plain-text fallback if the CDN fails; canvas `v_kick` label now draws a lowered subscript instead of an underscore.
 
 - 2026-11-26: Renamed control to Kick handling; removed NS-like; Fallback tip; Inverse mass remains default.
 - 2026-11-23: Added **Default** button to reset prescription + sliders.

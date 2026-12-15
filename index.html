@@ -35,6 +35,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,650;1,6..72,500&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- KaTeX: typesets the 2-body sim readout (#kick-meta); plain-text fallback if CDN unavailable -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -539,6 +542,12 @@
     .status.disrupted { background: var(--disrupt-bg); border-color: var(--disrupt-border); color: var(--disrupt); }
     .status strong { font-family: "Newsreader", Georgia, serif; font-size: 1.02rem; font-weight: 650; }
     .status .meta { font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; color: var(--ink-soft); line-height: 1.4; }
+    /* 2-body sim readout: KaTeX-typeset equations (plain text if CDN fails) */
+    #kick-status .meta { font-size: 0.9rem; line-height: 1.55; }
+    #kick-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.1em; row-gap: 0.08em; }
+    #kick-meta .eq-part { white-space: nowrap; }
+    #kick-meta .eq-part + .eq-part::before { content: "·"; margin-right: 0.45em; opacity: 0.65; }
+    #kick-meta .katex { font-size: 1.05em; }
 
     .eq {
       font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; background: var(--panel-soft);
@@ -7719,10 +7728,7 @@
       setLeadingNumber("dm-val", `${kickUI.dm.toFixed(1)} `);
     }
 
-    function updateStatus() {
-      const el = document.getElementById("kick-status");
-      el.className = "status " + (sim.bound ? "bound" : "disrupted");
-      el.querySelector("strong").textContent = sim.bound ? "Bound binary" : "Disrupted → isolated BH";
+    function kickMetaPlain() {
       const parts = [
         `v_kick = ${sim.vkick_kms.toFixed(0)} km/s`,
         `v_orb = ${sim.vOrb_kms.toFixed(0)} km/s`,
@@ -7731,8 +7737,71 @@
       if (sim.bound) parts.push(`a' = ${sim.aPost.toFixed(2)} AU`);
       else parts.push("ε > 0 (unbound)");
       if (kickUI.mode === "fallback") parts.push(`f_fb ≈ ${sim.ffb.toFixed(2)}`);
-      document.getElementById("kick-meta").textContent = parts.join(" · ");
+      return parts.join(" · ");
     }
+
+    function kickMetaTeX() {
+      const parts = [
+        `v_{\\mathrm{kick}} = ${sim.vkick_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
+        `v_{\\mathrm{orb}} = ${sim.vOrb_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
+        `e = ${sim.ecc.toFixed(2)}`,
+      ];
+      if (sim.bound) parts.push(`a' = ${sim.aPost.toFixed(2)}\\,\\mathrm{AU}`);
+      else parts.push(`\\varepsilon > 0\\ \\text{(unbound)}`);
+      if (kickUI.mode === "fallback") parts.push(`f_{\\mathrm{fb}} \\approx ${sim.ffb.toFixed(2)}`);
+      return parts;
+    }
+
+    // Typeset the readout with KaTeX when the deferred CDN script has
+    // loaded; otherwise (offline/blocked) keep the plain-text line.
+    function renderKickMeta() {
+      const el = document.getElementById("kick-meta");
+      if (!el) return;
+      el.setAttribute("aria-label", kickMetaPlain());
+      if (window.katex && window.katex.render) {
+        try {
+          // One no-wrap flex chunk per quantity (separator is CSS on every
+          // chunk but the first) so wrapped lines break between quantities,
+          // never after a dangling "·".
+          const chunks = kickMetaTeX().map((tex) => {
+            const s = document.createElement("span");
+            s.className = "eq-part";
+            window.katex.render(tex, s, { throwOnError: false, displayMode: false });
+            return s;
+          });
+          el.replaceChildren(...chunks);
+          return;
+        } catch (_) { /* fall through to plain text */ }
+      }
+      el.textContent = kickMetaPlain();
+    }
+    // Deferred KaTeX executes after this inline script but before
+    // DOMContentLoaded, so re-render once it is available.
+    if (!window.katex) {
+      document.addEventListener("DOMContentLoaded", () => renderKickMeta(), { once: true });
+    }
+
+    function updateStatus() {
+      const el = document.getElementById("kick-status");
+      el.className = "status " + (sim.bound ? "bound" : "disrupted");
+      el.querySelector("strong").textContent = sim.bound ? "Bound binary" : "Disrupted → isolated BH";
+      renderKickMeta();
+    }
+
+    // Canvas kick-arrow label with a true subscript (v_kick → v with lowered "kick")
+    function drawKickLabel(ctx, x, y, kms) {
+      ctx.save();
+      ctx.font = "italic 600 13px Newsreader, Georgia, serif";
+      ctx.fillText("v", x, y);
+      const wv = ctx.measureText("v").width;
+      ctx.font = "italic 600 9px Newsreader, Georgia, serif";
+      ctx.fillText("kick", x + wv, y + 4);
+      const wk = ctx.measureText("kick").width;
+      ctx.font = "600 12px IBM Plex Mono";
+      ctx.fillText(` ${kms.toFixed(0)} km/s`, x + wv + wk, y);
+      ctx.restore();
+    }
+
 
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -7946,10 +8015,10 @@
           ctx.lineTo(ax - ux * head + uy * head * 0.5, ay + uy * head + ux * head * 0.5);
           ctx.lineTo(ax - ux * head - uy * head * 0.5, ay + uy * head - ux * head * 0.5);
           ctx.closePath(); ctx.fill();
-          ctx.fillText(`v_kick ${sim.vkick_kms.toFixed(0)} km/s`, ax + 6, ay - 4);
+          drawKickLabel(ctx, ax + 6, ay - 4, sim.vkick_kms);
         } else {
           ctx.fillStyle = v.kick;
-          ctx.fillText(`v_kick 0 km/s`, s1.x + 10, s1.y - 10);
+          drawKickLabel(ctx, s1.x + 10, s1.y - 10, 0);
         }
       }
 

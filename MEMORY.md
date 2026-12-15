@@ -44,7 +44,7 @@ Two themes via `data-theme` on `<html>` + CSS variables. Light = former slate; d
 | Figure | Doc | Status |
 |--------|-----|--------|
 | Formation flowchart `#flow` | [flow.md](visualizations/flow.md) | Active |
-| Natal kick orbit | [kick.md](visualizations/kick.md) | Active (+ Default reset) |
+| Natal kick orbit | [kick.md](visualizations/kick.md) | Active (+ Default reset; KaTeX readout) |
 | M_ZAMS→M_BH `#wind` | [wind.md](visualizations/wind.md) | Hidden with §05 `#channels` |
 | CE α toy | [ce.md](visualizations/ce.md) | Hidden with §06 `#ce` |
 | Galactic seeding `#galaxy` | [galaxy.md](visualizations/galaxy.md) | Active |
