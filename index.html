@@ -7742,13 +7742,13 @@
 
     function kickMetaTeX() {
       const parts = [
-        `v_{\\mathrm{kick}} = ${sim.vkick_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
-        `v_{\\mathrm{orb}} = ${sim.vOrb_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
-        `e = ${sim.ecc.toFixed(2)}`,
+        `\\textit{v}_{\\mathrm{kick}} = ${sim.vkick_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
+        `\\textit{v}_{\\mathrm{orb}} = ${sim.vOrb_kms.toFixed(0)}\\,\\mathrm{km\\,s^{-1}}`,
+        `\\textit{e} = ${sim.ecc.toFixed(2)}`,
       ];
-      if (sim.bound) parts.push(`a' = ${sim.aPost.toFixed(2)}\\,\\mathrm{AU}`);
+      if (sim.bound) parts.push(`\\textit{a}' = ${sim.aPost.toFixed(2)}\\,\\mathrm{AU}`);
       else parts.push(`\\varepsilon > 0\\ \\text{(unbound)}`);
-      if (kickUI.mode === "fallback") parts.push(`f_{\\mathrm{fb}} \\approx ${sim.ffb.toFixed(2)}`);
+      if (kickUI.mode === "fallback") parts.push(`\\textit{f}_{\\mathrm{fb}} \\approx ${sim.ffb.toFixed(2)}`);
       return parts;
     }
 
