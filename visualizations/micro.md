@@ -17,7 +17,7 @@ Gaudi-style teaching schematic: how a dark lens (BH) brightens a background sour
 ## Layout
 
 - Controls on top (horizontal strip)
-- Stacked full-width at all widths (**3D above**, 2D below). Stage aspects 5/2 (3D) and 7/2 (2D) keep the whole figure ~990px tall at desktop width so it fits a 1020px-tall viewport; pane labels overlay each stage's top-left corner instead of taking a row above it
+- Stacked full-width at all widths (**3D above**, 2D below). Stage aspects 11/4 (3D) and 3/1 (2D) keep the whole figure ~990px tall at desktop width so it fits a 1020px-tall viewport; pane labels overlay each stage's top-left corner instead of taking a row above it
 - Reference GIF: `laymanPaperWriteup/.../Scott_Gaudi__single_lens_animation.gif`
 
 ## 3D panel
@@ -45,7 +45,7 @@ Gaudi-style teaching schematic: how a dark lens (BH) brightens a background sour
 
 ## Changelog
 
-- 2026-12-15: Figure fits a 1020px-tall viewport (~1300px → ~990px at 1920×1020) while staying stacked full-width: stage aspects 2/1 → 5/2 (3D) and 7/2 (2D), pane labels overlaid into stage corners, and Gaudi fraction glyphs moved from the reserved top pad strip into the light-curve plot's top-left (`pad.t` 52→16, glyph scale follows plot width). (A side-by-side variant was tried and rejected — panels too small.)
+- 2026-12-15: Figure fits a 1020px-tall viewport (~1300px → ~990px at 1920×1020) while staying stacked full-width: stage aspects 2/1 → 11/4 (3D) and 3/1 (2D) (height weighted to the 2D panel so the major/minor images render larger), pane labels overlaid into stage corners, and Gaudi fraction glyphs moved from the reserved top pad strip into the light-curve plot's top-left, raised clear of the curve (`pad.t` 52→16, glyph scale follows plot width, `maxGlyph` 48). (A side-by-side variant was tried and rejected — panels too small.)
 
 - 2026-11-23: 3D-first stacked layout; orbit + zoom + fullscreen; larger grid; Roman redraw; brightness axis; Gaudi fraction in light-curve corner; maximize icon; inset curve on 3D.
 - 2026-11-23: Roman scaled down; shield fixed to flat SASS + single hinged DAC (removed V-wings).

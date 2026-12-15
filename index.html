@@ -715,13 +715,13 @@
       overflow: hidden; position: relative;
       width: 100%;
     }
-    .micro-stage { aspect-ratio: 7 / 2; }
+    .micro-stage { aspect-ratio: 3 / 1; }
     .micro-stage canvas {
       display: block; width: 100%; height: 100%;
     }
     .micro-stage-3d {
       cursor: grab; touch-action: none;
-      aspect-ratio: 5 / 2;
+      aspect-ratio: 11 / 4;
       min-height: 240px;
     }
     .micro-stage-3d canvas {
@@ -9988,7 +9988,7 @@
       // Live mini copies of image limbs (same Einstein scale → area grows with μ)
       {
         const fx = pad.l + 12;
-        const fy = plotTop + pad.t + 2;
+        const fy = plotTop + pad.t - 6; // fraction sits high in the plot, clear of the curve
 
         const limbBBox = (pts) => {
           let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -10008,7 +10008,7 @@
         // Shared px / θ̃_E so source and images keep a true area ratio; cap so peak fits
         const maxLimb = Math.max(bbP.w, bbP.h, bbM.w, bbM.h, MICRO_RHO * 2);
         let fracS = 40;
-        const maxGlyph = 56;
+        const maxGlyph = 48;
         if (maxLimb * fracS > maxGlyph) fracS = maxGlyph / maxLimb;
         fracS = Math.max(18, fracS);
         fracS *= Math.min(1, Math.max(0.55, plotW / 760)); // shrink glyphs on narrow (side-by-side) canvases
