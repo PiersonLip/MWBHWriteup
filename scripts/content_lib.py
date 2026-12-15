@@ -371,6 +371,7 @@ def html_inline_to_md(s: str) -> str:
 
     s = TIP_HTML_RE.sub(tip_to_wiki, s)
     s = FN_REF_HTML_RE.sub(lambda m: f"[^{m.group(1)}]", s)
+    s = re.sub(r"<del>(.*?)</del>", r"~~\1~~", s, flags=re.S)
     s = re.sub(r"<strong>(.*?)</strong>", r"**\1**", s, flags=re.S)
     s = re.sub(r"<em>(.*?)</em>", r"*\1*", s, flags=re.S)
     s = re.sub(r"<a href=\"([^\"]+)\"[^>]*>(.*?)</a>", r"[\2](\1)", s, flags=re.S)
@@ -479,7 +480,7 @@ def md_inline_to_html(s: str) -> str:
 
     s = TIP_MD_RE.sub(tip_sub, s)
 
-    # Bold/italic for prose only — keep **…** inside data-tip="…" for tip renderer
+    # Bold/italic/strikethrough for prose only — keep **…**/~~…~~ inside data-tip="…" for tip renderer
     tip_holders: List[str] = []
 
     def _stash_data_tip(m: re.Match) -> str:
@@ -488,6 +489,7 @@ def md_inline_to_html(s: str) -> str:
 
     s = re.sub(r'data-tip="[^"]*"', _stash_data_tip, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"~~(.+?)~~", r"<del>\1</del>", s)
     s = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", s)
     for i, held in enumerate(tip_holders):
         s = s.replace(f"\x00TIPHOLD{i}\x00", held)

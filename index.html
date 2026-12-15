@@ -453,6 +453,7 @@
     /* Emphasis stays in the base family (true italics loaded above);
        swapping to the Newsreader display serif read as a different font. */
     .prose em { font-style: italic; }
+    .prose del, .tip-bubble del { opacity: 0.7; }
     .prose a { color: var(--accent); }
 
     .callout {
@@ -6099,14 +6100,15 @@
       function formatTipInline(text, skipKey, extraNoNest) {
         if (!text) return "";
         const seen = new Set(); // first mention per bubble only (see linkifyGlossary)
-        if (!/\*\*.+?\*\*/.test(text)) return linkify(text, skipKey, extraNoNest, seen);
+        if (!/\*\*.+?\*\*/.test(text) && !/~~.+?~~/.test(text)) return linkify(text, skipKey, extraNoNest, seen);
         let out = "";
         let last = 0;
-        const re = /\*\*(.+?)\*\*/g;
+        const re = /\*\*(.+?)\*\*|~~(.+?)~~/g;
         let m;
         while ((m = re.exec(text)) !== null) {
           if (m.index > last) out += linkify(text.slice(last, m.index), skipKey, extraNoNest, seen);
-          out += `<strong>${linkify(m[1], skipKey, extraNoNest, seen)}</strong>`;
+          if (m[1] !== undefined) out += `<strong>${linkify(m[1], skipKey, extraNoNest, seen)}</strong>`;
+          else out += `<del>${linkify(m[2], skipKey, extraNoNest, seen)}</del>`;
           last = m.index + m[0].length;
         }
         if (last < text.length) out += linkify(text.slice(last), skipKey, extraNoNest, seen);
