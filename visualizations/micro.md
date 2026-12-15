@@ -17,7 +17,7 @@ Gaudi-style teaching schematic: how a dark lens (BH) brightens a background sour
 ## Layout
 
 - Controls on top (horizontal strip)
-- Wide screens (≥1100px viewport): panels **side by side** at 16/10 (`3D` left, 2D lens-plane + light curve right) so the whole figure fits a ~1020px-tall viewport; below that, stacked full-width (**3D above**, 2D below) at 2/1
+- Stacked full-width at all widths (**3D above**, 2D below). Stage aspects 5/2 (3D) and 7/2 (2D) keep the whole figure ~990px tall at desktop width so it fits a 1020px-tall viewport; pane labels overlay each stage's top-left corner instead of taking a row above it
 - Reference GIF: `laymanPaperWriteup/.../Scott_Gaudi__single_lens_animation.gif`
 
 ## 3D panel
@@ -45,7 +45,7 @@ Gaudi-style teaching schematic: how a dark lens (BH) brightens a background sour
 
 ## Changelog
 
-- 2026-12-15: Wide screens (≥1100px) place 3D/2D panels side by side at 16/10 so the figure fits a 1020px-tall viewport (~1300px → ~700px tall at 1920×1020); stacked full-width below that. Gaudi fraction glyphs moved from the reserved top pad strip into the light-curve plot's top-left (`pad.t` 52→16, glyph scale follows plot width).
+- 2026-12-15: Figure fits a 1020px-tall viewport (~1300px → ~990px at 1920×1020) while staying stacked full-width: stage aspects 2/1 → 5/2 (3D) and 7/2 (2D), pane labels overlaid into stage corners, and Gaudi fraction glyphs moved from the reserved top pad strip into the light-curve plot's top-left (`pad.t` 52→16, glyph scale follows plot width). (A side-by-side variant was tried and rejected — panels too small.)
 
 - 2026-11-23: 3D-first stacked layout; orbit + zoom + fullscreen; larger grid; Roman redraw; brightness axis; Gaudi fraction in light-curve corner; maximize icon; inset curve on 3D.
 - 2026-11-23: Roman scaled down; shield fixed to flat SASS + single hinged DAC (removed V-wings).
