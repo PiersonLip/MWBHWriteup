@@ -28,6 +28,8 @@ Map how present-day Galactic BHs get to each demographic channel (mergers, disru
 
 ## Changelog
 
+- 2026-12-15: "Born binary" hub click now picks the topmost path (Born binary → Star–star merge → Stellar mergers) instead of showing a hub explainer; the root "Massive stars" hub keeps its explainer.
+
 - 2026-11-23: `#demo` bar chart removed; flowchart is sole demographics interactive.
 - 2026-11-24: Single-star path inserts **Supernova** between Born single and Initially single.
 - 2026-11-24: Today endpoint boxes get a light/dark rim so borders read like the hub steps.

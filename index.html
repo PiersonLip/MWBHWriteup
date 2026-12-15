@@ -8306,15 +8306,12 @@
     }
 
     // Hub nodes with no channel of their own still respond to clicks
-    // (Born binary, Massive stars) with a short explainer in the detail panel.
+    // (Massive stars) with a short explainer in the detail panel.
+    // Born binary instead picks the topmost path (mergers; see renderFlow).
     const HUB_DETAILS = {
       root: {
         title: "Massive stars",
         text: "The starting mix — single stars and binaries in the proportions of the initial binary population. Every path in this chart starts here.",
-      },
-      "birth-bin": {
-        title: "Born binary",
-        text: "Most massive stars start here: in a binary. From here the paths split — some merge, some are disrupted at the first supernova, and some stay bound. Click an endpoint to follow one route.",
       },
     };
 
@@ -8547,7 +8544,8 @@
         else if (id === "birth-single" || id === "sn-single") click = `data-channel="single"`;
         else if (id === "sn") click = `data-channel="disrupt"`;
         else if (id === "bound") click = `data-channel="bhbh"`;
-        else if (id === "birth-bin" || id === "root") click = `data-hub="${id}"`;
+        else if (id === "birth-bin") click = `data-channel="merger"`;
+        else if (id === "root") click = `data-hub="${id}"`;
         const titleY = n.y + 22;
         const subY = n.y + 40;
         const extra = id === "bhbh"
