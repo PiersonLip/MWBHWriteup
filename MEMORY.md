@@ -74,7 +74,7 @@ See [visualizations/galaxy.md](visualizations/galaxy.md) for full detail.
 
 See [visualizations/micro.md](visualizations/micro.md) for full detail.
 
-- Stacked full-width: 3D above, 2D below; pitch 0…π/2; zoom 0.75–1.55; FS maximize icon.
+- Layout: side by side at ≥1100px viewport (16/10 stages, whole figure fits ~1020px viewport height), stacked full-width 3D-above-2D below that; pitch 0…π/2; zoom 0.75–1.55; FS maximize icon. Gaudi `A` fraction glyphs sit inside the light-curve plot top-left (no reserved pad strip).
 - Labels: lensing black hole / source star / Roman; brightness·time axes; inset curve on 3D.
 - Light-curve `A` fraction uses live mini major/minor limbs (shared Einstein scale with source disk).
 
