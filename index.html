@@ -5871,6 +5871,25 @@
         return anchor.getAttribute("data-tip") || "";
       }
 
+      // Footnote previews keep the authored .fn-text markup (vault [[links]],
+      // em/strong, a[href]) instead of flattening to text and re-linkifying.
+      // Re-linkifying dropped exactly those spans (e.g. [[Z⊙|1Z⊙]] in the
+      // metallicities footnote) even though they work in the Notes list.
+      // Cloned .tip spans still nest via the document pointerover handler;
+      // ids/backlinks are stripped so the clone never duplicates page ids.
+      function footnoteHtmlFor(anchor) {
+        if (!anchor || !anchor.classList.contains("fn-ref")) return "";
+        const href = anchor.querySelector('a[href^="#fn-"]')?.getAttribute("href");
+        const li = href && document.querySelector(href);
+        const src = li && li.querySelector(".fn-text");
+        if (!src) return "";
+        const clone = src.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+        clone.querySelectorAll(".fn-back, .footnotes").forEach((el) => el.remove());
+        return clone.innerHTML;
+      }
+
       // Inline-only: never nest these inside other tip bubbles
       const TIP_NO_NEST = new Set(["black holes", "black hole", "bh", "bhs"]);
       const TIP_MD_LINK_RE = /\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
@@ -5901,8 +5920,12 @@
           })
           .sort((a, b) => b.length - a.length);
         if (!terms.length) return escHtml(text);
+        // Not \b…\b: symbol-ending terms (Z⊙, Z☉, M☉) have no trailing word
+        // boundary, and a coefficient digit (1Z⊙, 0.45Z⊙) kills the leading
+        // one. Guard on word chars instead: not preceded by a letter or "_"
+        // (digits may precede, as in a coefficient), not followed by [A-Za-z0-9_].
         const re = new RegExp(
-          `\\b(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})\\b`,
+          `(?<![A-Za-z_])(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![A-Za-z0-9_])`,
           "gi"
         );
         let out = "";
@@ -6885,6 +6908,8 @@
           bubble.classList.add("tip-has-image");
           html += `<img src="${escHtml(imgSrc)}" alt="" loading="eager" decoding="async"/>`;
           if (tipText) html += `<span class="tip-cap">${formatTipInline(tipText, skipKey, extraNoNest)}</span>`;
+        } else if (anchor.classList.contains("fn-ref")) {
+          html = footnoteHtmlFor(anchor) || formatTipInline(tipText, skipKey, extraNoNest);
         } else {
           html = formatTipInline(tipText, skipKey, extraNoNest);
         }
